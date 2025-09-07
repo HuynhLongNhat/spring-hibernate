@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts-config PUBLIC
+    "-//Apache Software Foundation//DTD Struts Configuration 1.2//EN"
+    "struts-config_1_2.dtd">
+
+<struts-config>
+
+    <!-- =========================================
+         FORM BEANS
+         Define the ActionForm classes used to
+         capture and validate input from JSP forms.
+         ========================================= -->
+	<form-beans>
+		<!-- Login form for T001.jsp -->
+		<form-bean name="T001Form" type="form.T001Form" />
+		<!-- Search/Delete form for T002.jsp -->
+		<form-bean name="T002Form" type="form.T002Form" />
+		<!--Add/Edit customer form for T003.jsp -->
+		<form-bean name="T003Form" type="form.T003Form" />
+		
+		<form-bean name="T004Form" type="form.T004Form" />
+		
+		<form-bean name="T005Form" type="form.T005Form" />
+	</form-beans>
+
+    <!-- =========================================
+         GLOBAL FORWARDS
+         Define commonly used JSP pages to be
+         forwarded globally from any Action.
+         ========================================= -->
+    <global-forwards>
+        <!-- Forward to Login page -->
+        <forward name="T001" path="/WEB-INF/jsp/T001.jsp"/>
+        <!-- Forward to T002 page -->
+        <forward name="T002" path="/WEB-INF/jsp/T002.jsp"/>
+          <!-- Forward to T003 page -->
+        <forward name="T003" path="/WEB-INF/jsp/T003.jsp"/>
+       
+       
+	    <forward name="T004" path="/WEB-INF/jsp/T004.jsp" />
+	    
+	    <forward name="T005" path="/WEB-INF/jsp/T005.jsp" />
+    </global-forwards>
+
+    <!-- =========================================
+         ACTION MAPPINGS
+         Define how incoming requests (by path)
+         are handled by corresponding Action classes.
+         ========================================= -->
+    <action-mappings>
+  
+       <action  path="/T001"
+                type="org.springframework.web.struts.DelegatingActionProxy"
+                name="T001Form"
+                scope="request"
+                validate="true"
+                input="/WEB-INF/jsp/T001.jsp"
+                >
+             <forward name="T002" path="/T002.do" redirect="true"/>
+        </action>
+        
+         <action path="/T002"
+                 type="org.springframework.web.struts.DelegatingActionProxy"
+                 name="T002Form"
+                 scope="request"              
+                 validate="true"
+                 input="/WEB-INF/jsp/T002.jsp">
+               <forward name="T001" path="/T001.do" redirect="true"/>
+        </action>
+
+        <action
+                path="/T003"
+                type="org.springframework.web.struts.DelegatingActionProxy"
+                name="T003Form"
+                scope="request"              
+                validate="true"
+                input="/WEB-INF/jsp/T003.jsp">   
+             <forward name="T001" path="/T001.do" redirect="true"/> 
+             <forward name="T002" path="/T002.do" redirect="true"/> 
+         </action>
+          
+          <action
+                path="/T004"
+                type="org.springframework.web.struts.DelegatingActionProxy"
+                name="T004Form"
+                scope="request"
+                validate="true"
+                input="/WEB-INF/jsp/T004.jsp">   
+               <forward name="T001" path="/T001.do" redirect="true"/> 
+                <forward name="T002" path="/T002.do" redirect="true"/> 
+         </action>
+          
+             <action
+                path="/T005"
+                type="org.springframework.web.struts.DelegatingActionProxy"
+                name="T005Form"
+                scope="request"
+                validate="true"
+                input="/WEB-INF/jsp/T005.jsp">   
+               <forward name="T001" path="/T001.do" redirect="true"/> 
+                <forward name="T002" path="/T002.do" redirect="true"/> 
+         </action>
+          
+        <action 
+               path="/logout"
+               type="org.springframework.web.struts.DelegatingActionProxy"
+               scope="request"
+               validate="false">
+           <forward name="T001" path="/T001.do" redirect="true"/>
+       </action>
+
+         
+    
+    </action-mappings>
+
+    <!-- =========================================
+         MESSAGE RESOURCES
+         Define resource bundle for internationalized
+         messages (labels, errors, etc.).
+         ========================================= -->
+    <message-resources parameter="MessageResource" />
+    <plug-in className="org.springframework.web.struts.ContextLoaderPlugIn">
+    <set-property property="contextConfigLocation" value="/WEB-INF/SpringBeans.xml"/>
+</plug-in>
+    
+</struts-config>
