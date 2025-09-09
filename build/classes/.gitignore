@@ -1,5 +1,6 @@
 /MessageResource.properties
 /action/
+/columnHeaders.properties
 /common/
 /dao/
 /dbConfig.properties
@@ -8,4 +9,3 @@
 /form/
 /service/
 /utils/
-/columnHeaders.properties

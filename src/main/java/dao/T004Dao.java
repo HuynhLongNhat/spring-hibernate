@@ -12,8 +12,15 @@ import org.hibernate.criterion.Restrictions;
 import entities.T002Entity;
 
 /**
- * DAO class for handling MSTCUSTOMER operations using Hibernate.
- * Supports checking existence, insert, update, and bulk import.
+ * DAO class for handling {@code MSTCUSTOMER} operations using Hibernate.
+ * <p>
+ * Responsibilities:
+ * <ul>
+ *   <li>Check if customer exists</li>
+ *   <li>Insert new customer</li>
+ *   <li>Update existing customer</li>
+ *   <li>Bulk import customers with insert/update</li>
+ * </ul>
  */
 public class T004Dao {
 
@@ -30,10 +37,10 @@ public class T004Dao {
     }
 
     /**
-     * Check if a customer exists and is not deleted.
+     * Checks if a customer exists (and not marked as deleted).
      *
      * @param customerId customer ID
-     * @return true if exists, false otherwise
+     * @return {@code true} if exists, {@code false} otherwise
      */
     public boolean checkCustomerExists(int customerId) {
         Session session = sessionFactory.getCurrentSession();
@@ -45,11 +52,12 @@ public class T004Dao {
     }
 
     /**
-     * Import a list of customers: insert new or update existing.
-     * 
-     * @param customers list of entities
-     * @param psnCd operator personal code
-     * @return map with inserted and updated indexes
+     * Bulk import of customers. Inserts new ones and updates existing if changed.
+     *
+     * @param customers list of customer entities
+     * @param psnCd     operator personal code
+     * @return result map with inserted and updated line indexes
+     * @throws SQLException if sequence retrieval or DB access fails
      */
     public Map<String, List<Integer>> importCustomerData(List<T002Entity> customers, Integer psnCd) throws SQLException {
         Map<String, List<Integer>> resultMap = new HashMap<>();
@@ -61,9 +69,9 @@ public class T004Dao {
         for (int i = 0; i < customers.size(); i++) {
             T002Entity customer = customers.get(i);
             Timestamp now = new Timestamp(System.currentTimeMillis());
-
+            customer.setSex(mapSex(customer.getSex()));
             if (customer.getCustomerId() == null || customer.getCustomerId() == 0) {
-                // New customer
+                // Insert new customer
                 customer.setCustomerId(getNextCustomerId(session));
                 customer.setInsertYmd(now);
                 customer.setInsertPsnCd(psnCd);
@@ -74,7 +82,7 @@ public class T004Dao {
                 insertedIndexes.add(i + 1);
 
             } else {
-                // Check if update is needed
+                // Update existing if changed
                 T002Entity existing = getCustomerById(session, customer.getCustomerId());
                 if (existing != null && isUpdateNeeded(existing, customer)) {
                     existing.setCustomerName(customer.getCustomerName());
@@ -98,6 +106,13 @@ public class T004Dao {
 
     // ================= Helper Methods =================
 
+    /**
+     * Retrieves a customer by ID if not deleted.
+     *
+     * @param session    current Hibernate session
+     * @param customerId customer ID
+     * @return customer entity or {@code null} if not found
+     */
     private T002Entity getCustomerById(Session session, int customerId) {
         Criteria crit = session.createCriteria(T002Entity.class)
                 .add(Restrictions.eq("customerId", customerId))
@@ -107,7 +122,11 @@ public class T004Dao {
     }
 
     /**
-     * Compare existing vs new customer to decide if update is required.
+     * Compares two customer records to determine if an update is required.
+     *
+     * @param oldC existing customer in DB
+     * @param newC new customer data
+     * @return {@code true} if update is required, otherwise {@code false}
      */
     private boolean isUpdateNeeded(T002Entity oldC, T002Entity newC) {
         return !Objects.equals(oldC.getCustomerName(), newC.getCustomerName()) ||
@@ -118,7 +137,11 @@ public class T004Dao {
     }
 
     /**
-     * Get next customer ID from sequence.
+     * Retrieves the next customer ID from sequence {@code SEQ_CUSTOMER_ID}.
+     *
+     * @param session current Hibernate session
+     * @return next sequence value as int
+     * @throws SQLException if sequence is invalid or null
      */
     private int getNextCustomerId(Session session) throws SQLException {
         Object seqObj = session.createSQLQuery("SELECT NEXT VALUE FOR SEQ_CUSTOMER_ID").uniqueResult();
@@ -130,4 +153,24 @@ public class T004Dao {
             throw new SQLException("Invalid sequence value: " + seqObj, e);
         }
     }
+    
+    /**
+     * Maps sex string to DB value.
+     * - "Male"   -> "0"
+     * - "Female" -> "1"
+     * - otherwise keep original
+     *
+     * @param sex raw sex value
+     * @return mapped sex value for DB
+     */
+    private String mapSex(String sex) {
+        if (sex == null) return null;
+        if ("Male".equalsIgnoreCase(sex)) {
+            return "0";
+        } else if ("Female".equalsIgnoreCase(sex)) {
+            return "1";
+        }
+        return sex;
+    }
+
 }
